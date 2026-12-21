@@ -242,6 +242,20 @@ dialog::backdrop {
 dialog p {
   margin-top: 16px;
 }
+.history-dialog {
+  max-height: 85svh;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.history-entry {
+  display: grid;
+  gap: 4px;
+  overflow-wrap: anywhere;
+}
+.history-entry time {
+  color: var(--muted);
+  font-size: 13px;
+}
 .login {
   border: 1px solid var(--line);
   display: grid;

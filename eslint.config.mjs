@@ -31,7 +31,7 @@ const config = [
   ),
   restrictImports(
     ["src/{lib,shared}/**/*.{ts,tsx}"],
-    "(^|/)(features|app|server)(/|$)|^(@upstash/|node:|next/headers)",
+    "(^|/)(features|app|server)(/|$)|^(@neondatabase/|@upstash/|node:|next/headers)",
     "Keep shared modules safe for the browser.",
   ),
   restrictImports(
@@ -41,7 +41,7 @@ const config = [
   ),
   restrictImports(
     ["src/features/**/*.{ts,tsx}"],
-    "(^|/)(server|app)(/|$)|^(@upstash/|node:|next/headers)",
+    "(^|/)(server|app)(/|$)|^(@neondatabase/|@upstash/|node:|next/headers)",
     "Use a client API to access the server.",
     ["src/features/**/server/**"],
   ),

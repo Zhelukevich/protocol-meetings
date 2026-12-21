@@ -12,7 +12,9 @@ test("protected API, login and logout", async ({ page }) => {
   await expect(page.getByText("Неверный код доступа.")).toBeVisible();
   await code.fill("test-pass");
   await code.press("Enter");
-  await expect(page.getByRole("textbox")).toBeVisible();
+  await expect(
+    page.getByRole("textbox", { name: "Текст встречи" }),
+  ).toBeVisible();
   expect((await analyze()).status()).toBe(200);
   await page.getByLabel("Выйти").click();
   await expect(code).toBeVisible();
@@ -34,8 +36,12 @@ for (const width of [1440, 390]) {
     await page.screenshot({ path: "test-results/result-" + width + ".png" });
     await page.getByRole("button", { name: "Источник" }).last().press("Enter");
     await expect(page.locator("mark")).toHaveText("Борис проверит форму");
+    await expect(page.locator("mark")).toBeFocused();
     await page.getByText("К задаче").press("Enter");
     await expect(page.locator("details")).not.toHaveAttribute("open", "");
+    await expect(
+      page.getByRole("button", { name: "Источник" }).last(),
+    ).toBeFocused();
     expect(await page.evaluate(() => document.body.scrollWidth)).toBe(width);
     await page.getByText("Новая встреча").click();
     await expect(editor).toHaveValue("");
@@ -75,13 +81,17 @@ test("validation, loading, failure, retry and empty list", async ({ page }) => {
 });
 
 test("expired session preserves the draft through login", async ({ page }) => {
-  await page.goto("http://127.0.0.1:3219");
+  const url = "http://127.0.0.1:3219";
+  const login = await page.request.post(url + "/api/session", {
+    data: { code: "test-pass" },
+  });
+  expect(login.ok()).toBe(true);
+  await page.goto(url);
   const code = page.getByLabel("Код доступа команды");
-  const editor = page.getByRole("textbox");
-  await code.fill("test-pass");
-  await code.press("Enter");
+  const editor = page.getByRole("textbox", { name: "Текст встречи" });
   await editor.fill(example);
-  await page.request.delete("http://127.0.0.1:3219/api/session");
+  const logout = await page.request.delete(url + "/api/session");
+  expect(logout.ok()).toBe(true);
   await editor.press("Control+Enter");
   await expect(code).toBeVisible();
   await code.fill("test-pass");
@@ -92,11 +102,14 @@ test("expired session preserves the draft through login", async ({ page }) => {
 });
 
 test("keyboard submission is blocked during logout", async ({ page }) => {
-  await page.goto("http://127.0.0.1:3219");
+  const url = "http://127.0.0.1:3219";
+  const login = await page.request.post(url + "/api/session", {
+    data: { code: "test-pass" },
+  });
+  expect(login.ok()).toBe(true);
+  await page.goto(url);
   const code = page.getByLabel("Код доступа команды");
-  await code.fill("test-pass");
-  await code.press("Enter");
-  const editor = page.getByRole("textbox");
+  const editor = page.getByRole("textbox", { name: "Текст встречи" });
   await editor.fill(example);
   let analyses = 0;
   await page.route("**/api/analyze", async (route) => {

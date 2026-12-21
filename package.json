@@ -19,6 +19,7 @@
   },
   "dependencies": {
     "@fontsource-variable/golos-text": "latest",
+    "@neondatabase/serverless": "1",
     "@upstash/ratelimit": "^2",
     "@upstash/redis": "^1",
     "lucide-react": "latest",

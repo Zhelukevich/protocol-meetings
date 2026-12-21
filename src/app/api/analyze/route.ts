@@ -1,6 +1,12 @@
+import { randomUUID } from "node:crypto";
 import { session } from "@/features/auth/server/session";
 import { analyzeMeeting } from "@/features/meeting/server/analyzeMeeting";
-import { error, validRequest } from "@/server/http";
+import {
+  getMeeting,
+  historyEnabled,
+  saveMeeting,
+} from "@/features/meeting/server/history";
+import { error, privateJson, validRequest } from "@/server/http";
 import { input } from "@/lib/schemas";
 export const maxDuration = 120;
 export async function POST(req: Request) {
@@ -10,6 +16,18 @@ export async function POST(req: Request) {
   const parsed = input.safeParse(await req.json().catch(() => null));
   if (!parsed.success)
     return error("Введите текст встречи до 60 000 символов.", 400);
+  const savedId =
+    historyEnabled() && process.env.DEEPSEEK_API_KEY
+      ? (parsed.data.meetingId ?? randomUUID())
+      : null;
+  if (savedId && parsed.data.meetingId) {
+    try {
+      const saved = await getMeeting(savedId);
+      if (saved) return privateJson({ ...saved.report, id: saved.id });
+    } catch {
+      return error("История недоступна. Текст остался в редакторе.", 503);
+    }
+  }
   const timeout = AbortSignal.timeout(90000);
   try {
     const report = await analyzeMeeting(
@@ -28,7 +46,18 @@ export async function POST(req: Request) {
       case "team-limit":
         return error("Команда исчерпала дневной лимит. Повторите завтра.", 429);
     }
-    return Response.json(report, { headers: { "Cache-Control": "no-store" } });
+    if (savedId) {
+      try {
+        const saved = await saveMeeting(savedId, report);
+        return privateJson({ ...saved.report, id: saved.id });
+      } catch {
+        return error(
+          "Не удалось сохранить итоги. Текст остался в редакторе.",
+          503,
+        );
+      }
+    }
+    return privateJson(report);
   } catch {
     return error(
       timeout.aborted

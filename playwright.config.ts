@@ -13,6 +13,7 @@ export default defineConfig({
     url: "http://127.0.0.1:" + port,
     env: {
       DEEPSEEK_API_KEY: "",
+      DATABASE_URL: port === 3219 ? "postgresql://test@localhost/test" : "",
       TEAM_CODE: port === 3219 ? "test-pass" : "",
       SESSION_SECRET: "x".repeat(32),
       VERCEL: "",

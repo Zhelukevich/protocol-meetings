@@ -1,25 +1,54 @@
 "use client";
-import { useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { CircleHelp, LockKeyhole, LogOut, X } from "lucide-react";
 import LoginForm from "@/features/auth/components/LoginForm";
 import { login, logout } from "@/features/auth/api/session";
 import { useMeetingAnalysis } from "../hooks/useMeetingAnalysis";
 import MeetingEditor from "./MeetingEditor";
+import MeetingHistory from "./MeetingHistory";
 import MeetingResult from "./MeetingResult";
+import SavedMeetingView from "./SavedMeetingView";
 
-type Props = { initialAccess: boolean; gated: boolean; demo: boolean };
+type Props = {
+  initialAccess: boolean;
+  gated: boolean;
+  demo: boolean;
+  historyEnabled: boolean;
+};
+
+function selectMeeting(id: string | null) {
+  const url = new URL(window.location.href);
+  if (url.searchParams.get("meeting") === id) return;
+  if (id) url.searchParams.set("meeting", id);
+  else url.searchParams.delete("meeting");
+  window.history.pushState(null, "", url);
+}
+
 export default function MeetingWorkspace({
   initialAccess,
   gated,
   demo,
+  historyEnabled,
 }: Props) {
   const [access, setAccess] = useState(initialAccess);
   const help = useRef<HTMLDialogElement>(null);
   const [authBusy, setAuthBusy] = useState(false);
-  const { report, edit, ...editor } = useMeetingAnalysis(() =>
-    setAccess(false),
-  );
+  const selected = useSearchParams().get("meeting");
+  const savedId = historyEnabled ? selected : null;
+  const expireAccess = useCallback(() => setAccess(false), []);
+  const { analysis, edit, ...editor } = useMeetingAnalysis({
+    historyEnabled,
+    onSaved: selectMeeting,
+    onExpired: expireAccess,
+  });
+  const current =
+    analysis && (analysis.id ?? null) === savedId ? analysis : null;
   const { error, onError } = editor;
+  function openEditor(reset: boolean) {
+    selectMeeting(null);
+    edit(reset);
+  }
   async function signIn(code: string) {
     if (authBusy) return;
     setAuthBusy(true);
@@ -62,10 +91,20 @@ export default function MeetingWorkspace({
           </svg>
           Протокол
         </div>
-        <div className="flex items-center gap-5">
-          <button onClick={() => help.current?.showModal()}>
-            <CircleHelp />
-            Как это работает
+        <div className="flex items-center gap-3 sm:gap-5">
+          {access && historyEnabled && (
+            <MeetingHistory
+              disabled={editor.busy || authBusy}
+              onSelect={selectMeeting}
+              onExpired={expireAccess}
+            />
+          )}
+          <button
+            onClick={() => help.current?.showModal()}
+            aria-label="Как это работает"
+          >
+            <CircleHelp aria-hidden="true" />
+            <span className="hidden sm:inline">Как это работает</span>
           </button>
           {access && gated && (
             <button
@@ -81,11 +120,23 @@ export default function MeetingWorkspace({
       <main>
         {!access ? (
           <LoginForm busy={authBusy} error={error} onLogin={signIn} />
-        ) : report ? (
+        ) : current ? (
           <>
-            <MeetingResult report={report} text={editor.text} edit={edit} />
+            <MeetingResult
+              key={current.id}
+              report={current.report}
+              source={{ text: editor.text, onEdit: () => openEditor(false) }}
+              onNew={() => openEditor(true)}
+            />
             {alert}
           </>
+        ) : savedId ? (
+          <SavedMeetingView
+            key={savedId}
+            id={savedId}
+            onEditor={() => openEditor(false)}
+            onExpired={expireAccess}
+          />
         ) : (
           <MeetingEditor {...editor} busy={editor.busy || authBusy} />
         )}
@@ -94,7 +145,9 @@ export default function MeetingWorkspace({
             <LockKeyhole />
             {demo
               ? "Деморежим. Доступен готовый ответ для встроенного примера."
-              : "Текст передаётся в AIAI.BY для обработки. Протокол не сохраняет встречи."}
+              : historyEnabled
+                ? "Текст передаётся в AIAI.BY для обработки. Итоги и цитаты доступны команде в истории."
+                : "Текст передаётся в AIAI.BY для обработки. Протокол не сохраняет встречи."}
           </p>
         )}
       </main>
