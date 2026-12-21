@@ -12,3 +12,4 @@ playwright-report/
 *.zip
 .tools/
 .playwright-mcp/
+/video-presentation.md
