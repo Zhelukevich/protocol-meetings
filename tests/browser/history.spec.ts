@@ -7,7 +7,7 @@ for (const width of [390, 1440]) {
     async ({ page }) => {
       const url = "http://127.0.0.1:3219";
       const createdAt = "2026-01-10T12:00:00.000Z";
-      const previousId = "77777777-7777-4777-8777-777777777777";
+      let previousId = "77777777-7777-4777-8777-777777777777";
       const sentIds: string[] = [];
       await page.route("**/api/analyze", async (route) => {
         const { meetingId } = route.request().postDataJSON();
@@ -27,12 +27,12 @@ for (const width of [390, 1440]) {
           json: { id, createdAt, report: demoReport },
         });
       });
-      await page.route("**/api/meetings?**", async (route) => {
+      await page.route(/\/api\/meetings(?:\?.*)?$/, async (route) => {
         await route.fulfill({
           json: {
             meetings: [
               {
-                id: sentIds.length === 1 ? previousId : sentIds[0],
+                id: sentIds.length < 2 ? previousId : sentIds[0],
                 createdAt,
                 summary: demoReport.summary,
               },
@@ -50,6 +50,34 @@ for (const width of [390, 1440]) {
       expect(login.ok()).toBe(true);
       await page.setViewportSize({ width, height: 900 });
       await page.goto(url);
+      const desktop = width === 1440;
+      const historyToggle = page.getByRole("button", {
+        name: "История",
+        exact: true,
+      });
+      const sidebar = page.getByRole("complementary", {
+        name: "История встреч",
+      });
+      const historyLink = sidebar.getByRole("link", {
+        name: new RegExp(demoReport.summary),
+      });
+      await expect(historyToggle).toHaveAttribute(
+        "aria-expanded",
+        String(desktop),
+      );
+      if (desktop) {
+        await expect(historyLink).toBeVisible();
+        await historyToggle.press("Enter");
+        await expect(sidebar).toBeHidden();
+        previousId = "88888888-8888-4888-8888-888888888888";
+        await historyToggle.press("Enter");
+        await expect(historyLink).toHaveAttribute(
+          "href",
+          "/?meeting=" + previousId,
+        );
+      } else {
+        await expect(sidebar).toBeHidden();
+      }
       const editor = page.getByRole("textbox", { name: "Текст встречи" });
       await editor.fill(example);
       await editor.press("Control+Enter");
@@ -57,10 +85,8 @@ for (const width of [390, 1440]) {
         "Не удалось сохранить итоги.",
       );
       await expect(editor).toHaveValue(example);
-      await page.getByRole("button", { name: "История", exact: true }).click();
-      await page
-        .getByRole("link", { name: new RegExp(demoReport.summary) })
-        .click();
+      if (!desktop) await historyToggle.click();
+      await historyLink.click();
       await page.getByRole("button", { name: "К редактору" }).click();
       await expect(editor).toHaveValue(example);
       await page.getByRole("button", { name: "Повторить" }).click();
@@ -68,6 +94,13 @@ for (const width of [390, 1440]) {
       expect(sentIds[0]).toMatch(/^[a-f0-9-]{36}$/);
       expect(sentIds).toEqual([sentIds[0], sentIds[0]]);
       await expect(page).toHaveURL(url + "/?meeting=" + sentIds[0]);
+      if (desktop) {
+        await expect(historyLink).toHaveAttribute("aria-current", "page");
+        await expect(historyLink).toHaveAttribute(
+          "href",
+          "/?meeting=" + sentIds[0],
+        );
+      }
       await page.goBack();
       await editor.fill("Расшифровка другой встречи");
       await page.goForward();
@@ -95,18 +128,21 @@ for (const width of [390, 1440]) {
       ).toBeFocused();
       await page.getByRole("button", { name: "К редактору" }).click();
       await editor.fill("Новый черновик");
-      await page.getByRole("button", { name: "История", exact: true }).click();
-      const savedLink = page.getByRole("link", {
-        name: new RegExp(demoReport.summary),
-      });
-      await expect(savedLink).toBeVisible();
+      if (!desktop) await historyToggle.click();
+      await expect(historyLink).toBeVisible();
       await page.screenshot({ path: "test-results/history-" + width + ".png" });
-      await savedLink.click();
-      await expect(page.getByRole("dialog")).toHaveCount(0);
+      await historyLink.click();
+      if (desktop) {
+        await expect(sidebar).toBeVisible();
+      } else {
+        await expect(sidebar).toBeHidden();
+        await expect(historyToggle).toBeFocused();
+      }
       await page.getByRole("button", { name: "К редактору" }).click();
       await expect(editor).toHaveValue("Новый черновик");
       await page.getByRole("button", { name: "Выйти" }).click();
       await expect(page.getByLabel("Код доступа команды")).toBeVisible();
+      await expect(historyToggle).toHaveCount(0);
       expect(
         (await page.request.get(url + "/api/meetings/" + sentIds[0])).status(),
       ).toBe(401);

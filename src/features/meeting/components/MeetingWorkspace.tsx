@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { CircleHelp, LockKeyhole, LogOut, X } from "lucide-react";
+import { CircleHelp, History, LockKeyhole, LogOut, X } from "lucide-react";
 import LoginForm from "@/features/auth/components/LoginForm";
 import { login, logout } from "@/features/auth/api/session";
 import { useMeetingAnalysis } from "../hooks/useMeetingAnalysis";
@@ -33,18 +33,43 @@ export default function MeetingWorkspace({
 }: Props) {
   const [access, setAccess] = useState(initialAccess);
   const help = useRef<HTMLDialogElement>(null);
+  const mobileHistoryTrigger = useRef<HTMLButtonElement>(null);
   const [authBusy, setAuthBusy] = useState(false);
+  const [desktopHistoryOpen, setDesktopHistoryOpen] = useState(true);
+  const [mobileHistoryOpen, setMobileHistoryOpen] = useState(false);
+  const [historyVersion, setHistoryVersion] = useState(0);
   const selected = useSearchParams().get("meeting");
   const savedId = historyEnabled ? selected : null;
   const expireAccess = useCallback(() => setAccess(false), []);
   const { analysis, edit, ...editor } = useMeetingAnalysis({
     historyEnabled,
-    onSaved: selectMeeting,
+    onSaved: (id) => {
+      selectMeeting(id);
+      setHistoryVersion((version) => version + 1);
+    },
     onExpired: expireAccess,
   });
   const current =
     analysis && (analysis.id ?? null) === savedId ? analysis : null;
   const { error, onError } = editor;
+  const showHistory = access && historyEnabled;
+  const busy = editor.busy || authBusy;
+  function toggleHistory(viewport: "desktop" | "mobile") {
+    const open =
+      viewport === "desktop" ? desktopHistoryOpen : mobileHistoryOpen;
+    const setOpen =
+      viewport === "desktop" ? setDesktopHistoryOpen : setMobileHistoryOpen;
+    setOpen(!open);
+    if (!open) setHistoryVersion((version) => version + 1);
+  }
+  function openSavedMeeting(id: string) {
+    selectMeeting(id);
+    window.scrollTo(0, 0);
+    if (mobileHistoryOpen) {
+      setMobileHistoryOpen(false);
+      mobileHistoryTrigger.current?.focus();
+    }
+  }
   function openEditor(reset: boolean) {
     selectMeeting(null);
     edit(reset);
@@ -70,6 +95,7 @@ export default function MeetingWorkspace({
     try {
       await logout();
       setAccess(false);
+      setMobileHistoryOpen(false);
       edit(true);
     } catch {
       onError("Не удалось выйти. Попробуйте ещё раз.");
@@ -92,12 +118,30 @@ export default function MeetingWorkspace({
           Протокол
         </div>
         <div className="flex items-center gap-3 sm:gap-5">
-          {access && historyEnabled && (
-            <MeetingHistory
-              disabled={editor.busy || authBusy}
-              onSelect={selectMeeting}
-              onExpired={expireAccess}
-            />
+          {showHistory && (
+            <>
+              <button
+                type="button"
+                className="history-toggle history-toggle-desktop"
+                aria-controls="meetingHistory"
+                aria-expanded={desktopHistoryOpen}
+                onClick={() => toggleHistory("desktop")}
+              >
+                <History aria-hidden="true" />
+                История
+              </button>
+              <button
+                type="button"
+                ref={mobileHistoryTrigger}
+                className="history-toggle history-toggle-mobile"
+                aria-controls="meetingHistory"
+                aria-expanded={mobileHistoryOpen}
+                onClick={() => toggleHistory("mobile")}
+              >
+                <History aria-hidden="true" />
+                История
+              </button>
+            </>
           )}
           <button
             onClick={() => help.current?.showModal()}
@@ -107,50 +151,66 @@ export default function MeetingWorkspace({
             <span className="hidden sm:inline">Как это работает</span>
           </button>
           {access && gated && (
-            <button
-              disabled={editor.busy || authBusy}
-              onClick={signOut}
-              aria-label="Выйти"
-            >
+            <button disabled={busy} onClick={signOut} aria-label="Выйти">
               <LogOut />
             </button>
           )}
         </div>
       </header>
-      <main>
-        {!access ? (
-          <LoginForm busy={authBusy} error={error} onLogin={signIn} />
-        ) : current ? (
-          <>
-            <MeetingResult
-              key={current.id}
-              report={current.report}
-              source={{ text: editor.text, onEdit: () => openEditor(false) }}
-              onNew={() => openEditor(true)}
+      <div className="meeting-workspace">
+        {showHistory && (
+          <aside
+            id="meetingHistory"
+            className="history-sidebar"
+            aria-labelledby="historyTitle"
+            data-desktop-open={desktopHistoryOpen}
+            data-mobile-open={mobileHistoryOpen}
+          >
+            <h2 id="historyTitle">История встреч</h2>
+            <MeetingHistory
+              key={historyVersion}
+              disabled={busy}
+              selectedId={savedId}
+              onSelect={openSavedMeeting}
+              onExpired={expireAccess}
             />
-            {alert}
-          </>
-        ) : savedId ? (
-          <SavedMeetingView
-            key={savedId}
-            id={savedId}
-            onEditor={() => openEditor(false)}
-            onExpired={expireAccess}
-          />
-        ) : (
-          <MeetingEditor {...editor} busy={editor.busy || authBusy} />
+          </aside>
         )}
-        {access && (
-          <p className="privacy">
-            <LockKeyhole />
-            {demo
-              ? "Деморежим. Доступен готовый ответ для встроенного примера."
-              : historyEnabled
-                ? "Текст передаётся в AIAI.BY для обработки. Итоги и цитаты доступны команде в истории."
-                : "Текст передаётся в AIAI.BY для обработки. Протокол не сохраняет встречи."}
-          </p>
-        )}
-      </main>
+        <main>
+          {!access ? (
+            <LoginForm busy={authBusy} error={error} onLogin={signIn} />
+          ) : current ? (
+            <>
+              <MeetingResult
+                key={current.id}
+                report={current.report}
+                source={{ text: editor.text, onEdit: () => openEditor(false) }}
+                onNew={() => openEditor(true)}
+              />
+              {alert}
+            </>
+          ) : savedId ? (
+            <SavedMeetingView
+              key={savedId}
+              id={savedId}
+              onEditor={() => openEditor(false)}
+              onExpired={expireAccess}
+            />
+          ) : (
+            <MeetingEditor {...editor} busy={busy} />
+          )}
+          {access && (
+            <p className="privacy">
+              <LockKeyhole />
+              {demo
+                ? "Деморежим. Доступен готовый ответ для встроенного примера."
+                : historyEnabled
+                  ? "Текст передаётся в AIAI.BY для обработки. Итоги и цитаты доступны команде в истории."
+                  : "Текст передаётся в AIAI.BY для обработки. Протокол не сохраняет встречи."}
+            </p>
+          )}
+        </main>
+      </div>
       <dialog ref={help} aria-labelledby="helpTitle">
         <div className="row">
           <h2 id="helpTitle">Как это работает</h2>

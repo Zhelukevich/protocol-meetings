@@ -247,19 +247,84 @@ dialog::backdrop {
 dialog p {
   margin-top: 16px;
 }
-.history-dialog {
-  max-height: 85svh;
+.meeting-workspace {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+}
+.meeting-workspace > main {
+  grid-column: 2;
+}
+.history-sidebar {
+  display: none;
+  position: sticky;
+  top: 0;
+  width: 292px;
+  min-height: calc(100svh - 78px);
+  max-height: 100svh;
+  padding: 24px 16px;
   overflow: auto;
   overscroll-behavior: contain;
+  border-right: 1px solid var(--line);
+  background: white;
+  scrollbar-gutter: stable;
+}
+.history-toggle {
+  min-height: 44px;
+  border-radius: 8px;
+  padding: 0 8px;
+}
+.history-toggle:hover,
+.history-toggle[aria-expanded="true"] {
+  background: #edf2ff;
+  color: var(--blue);
+}
+.history-toggle-mobile {
+  display: none;
+}
+.history-sidebar[data-desktop-open="true"] {
+  display: block;
+}
+.history-sidebar h2 {
+  margin: 0 8px 12px;
+  font-size: 17px;
+}
+.history-sidebar p,
+.history-sidebar button {
+  margin: 12px 8px 0;
+  font-size: 14px;
+}
+.history-sidebar p:not([role="alert"]) {
+  color: var(--muted);
+}
+.history-sidebar li {
+  display: block;
+  padding: 2px 0;
+  border: 0;
+  font-size: 14px;
+  line-height: 1.45;
 }
 .history-entry {
   display: grid;
   gap: 4px;
+  padding: 9px 8px;
+  border-radius: 8px;
   overflow-wrap: anywhere;
+}
+.history-entry[href]:hover,
+.history-entry[aria-current="page"] {
+  background: #edf2ff;
+  color: var(--blue);
 }
 .history-entry time {
   color: var(--muted);
-  font-size: 13px;
+  font-size: 12px;
+}
+.history-entry span {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
 }
 .login {
   border: 1px solid var(--line);
@@ -282,6 +347,28 @@ input {
 :focus-visible:not(textarea) {
   outline: 2px solid var(--blue);
   outline-offset: 3px;
+}
+@media (max-width: 899px) {
+  .meeting-workspace {
+    display: block;
+  }
+  .history-toggle-desktop,
+  .history-sidebar[data-desktop-open] {
+    display: none;
+  }
+  .history-toggle-mobile {
+    display: flex;
+  }
+  .history-sidebar[data-mobile-open="true"] {
+    display: block;
+    position: static;
+    width: auto;
+    min-height: 0;
+    max-height: 44svh;
+    padding: 16px;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
 }
 @media (max-width: 640px) {
   header {
