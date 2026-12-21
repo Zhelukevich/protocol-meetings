@@ -4,6 +4,14 @@
 
 ![Редактор](docs/editor.png)
 
+## Документация
+
+- [Задачи, статусы и условия сдачи](docs/TASKS.md)
+- [Архитектура и HTTP API](docs/ARCHITECTURE.md)
+- [Разработка, ESLint, Prettier и настройка MCP](docs/DEVELOPMENT.md)
+- [Дизайн и визуальная проверка](docs/DESIGN.md)
+- [Инструкции для агентов](AGENTS.md)
+
 ## Запуск
 
 Нужны Node.js 22.13+ и pnpm 9.15.4. В Windows PowerShell при ограниченной политике запуска используйте pnpm.cmd.
@@ -52,7 +60,7 @@ pnpm exec playwright install chromium --only-shell
 pnpm check
 ```
 
-Команда запускает ESLint, TypeScript, Vitest, production-сборку и Playwright. Браузерные проверки используют локальные порты 3218 и 3219. Внешние вызовы модели отключены.
+Команда запускает ESLint, Prettier, TypeScript, Vitest, production-сборку и Playwright. Браузерные проверки используют локальные порты 3218 и 3219. Внешние вызовы модели отключены.
 
 Локально проверены 8 модульных и 4 браузерных теста. Среди сценариев есть вход и выход, пустой ввод без запроса, загрузка, сбой и повтор с сохранённым текстом, отсутствие задач, цитаты на мобильном и десктопе.
 
@@ -62,13 +70,13 @@ pnpm check
 
 Импортируйте репозиторий как Next.js, выберите Node.js 22 и добавьте серверные переменные для Preview и Production.
 
-| Переменная | Значение |
-|---|---|
-| DEEPSEEK_API_KEY | Ключ DeepSeek |
-| TEAM_CODE | Общий непубличный код команды |
-| SESSION_SECRET | Случайный секрет для подписи сессий, от 32 символов |
-| UPSTASH_REDIS_REST_URL | REST URL базы Upstash |
-| UPSTASH_REDIS_REST_TOKEN | REST-токен с правом записи |
+| Переменная               | Значение                                            |
+| ------------------------ | --------------------------------------------------- |
+| DEEPSEEK_API_KEY         | Ключ DeepSeek                                       |
+| TEAM_CODE                | Общий непубличный код команды                       |
+| SESSION_SECRET           | Случайный секрет для подписи сессий, от 32 символов |
+| UPSTASH_REDIS_REST_URL   | REST URL базы Upstash                               |
+| UPSTASH_REDIS_REST_TOKEN | REST-токен с правом записи                          |
 
 Создать секрет можно локально командой `node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"`. Для Redis используйте [интеграцию Vercel](https://vercel.com/docs/redis). Оставьте включённой системную переменную VERCEL. При её наличии вход и конфигурация Redis обязательны.
 

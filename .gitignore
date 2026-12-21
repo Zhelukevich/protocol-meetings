@@ -10,3 +10,5 @@ playwright-report/
 *.log
 .pnpm-store/
 *.zip
+.tools/
+.playwright-mcp/

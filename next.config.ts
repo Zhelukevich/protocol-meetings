@@ -1,1 +1,4 @@
-export default { devIndicators: false, poweredByHeader: false };
+import type { NextConfig } from "next";
+
+const config: NextConfig = { devIndicators: false, poweredByHeader: false };
+export default config;

@@ -1,0 +1,28 @@
+{
+  "servers": {
+    "context7": {
+      "type": "stdio",
+      "command": "node",
+      "cwd": "${workspaceFolder}",
+      "args": ["node_modules/@upstash/context7-mcp/dist/index.js"]
+    },
+    "git": {
+      "type": "stdio",
+      "command": "node",
+      "cwd": "${workspaceFolder}",
+      "args": ["scripts/git-mcp.mjs"]
+    },
+    "playwright": {
+      "type": "stdio",
+      "command": "node",
+      "cwd": "${workspaceFolder}",
+      "args": [
+        "node_modules/@playwright/mcp/cli.js",
+        "--headless",
+        "--isolated",
+        "--browser",
+        "chrome"
+      ]
+    }
+  }
+}

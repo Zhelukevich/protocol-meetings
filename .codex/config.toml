@@ -1,0 +1,14 @@
+[mcp_servers.context7]
+command = "node"
+args = ["node_modules/@upstash/context7-mcp/dist/index.js"]
+startup_timeout_sec = 45
+
+[mcp_servers.git]
+command = "node"
+args = ["scripts/git-mcp.mjs"]
+startup_timeout_sec = 45
+
+[mcp_servers.playwright]
+command = "node"
+args = ["node_modules/@playwright/mcp/cli.js","--headless","--isolated","--browser","chrome"]
+startup_timeout_sec = 45

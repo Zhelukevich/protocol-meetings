@@ -6,12 +6,16 @@
     "dev": "next dev --webpack",
     "build": "next build --webpack",
     "start": "next start",
-    "lint": "eslint src tests evals",
+    "lint": "eslint . --max-warnings=0",
+    "lint:fix": "pnpm lint --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "mcp:setup": "python -m pip install --target .tools uv==0.14.0 && node scripts/git-mcp.mjs --help",
     "typecheck": "tsc --noEmit",
     "test": "vitest run tests/unit",
     "test:e2e": "playwright test",
     "eval": "tsx --env-file-if-exists=.env.local evals/run.ts",
-    "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm test:e2e"
+    "check": "pnpm lint && pnpm format:check && pnpm typecheck && pnpm test && pnpm build && pnpm test:e2e"
   },
   "dependencies": {
     "@fontsource-variable/golos-text": "latest",
@@ -24,13 +28,16 @@
     "zod": "^4"
   },
   "devDependencies": {
+    "@playwright/mcp": "0.0.88",
     "@playwright/test": "latest",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^22",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@upstash/context7-mcp": "4.9.15",
     "eslint": "^9",
     "eslint-config-next": "16.5.3",
+    "eslint-config-prettier": "10.2.0",
     "prettier": "^3.10.3",
     "tailwindcss": "^4",
     "tsx": "^4",

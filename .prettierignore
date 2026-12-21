@@ -1,0 +1,12 @@
+node_modules/
+.next/
+.tools/
+.playwright-mcp/
+.vercel/
+.pnpm-store/
+test-results/
+playwright-report/
+pnpm-lock.yaml
+next-env.d.ts
+*.tsbuildinfo
+.env*
