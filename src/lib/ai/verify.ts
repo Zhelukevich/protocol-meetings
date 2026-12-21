@@ -1,0 +1,18 @@
+import {result,sourceRange,type Report} from '../schemas';
+import {rules} from './extract-tasks';
+import {generate,pro} from './client';
+
+export async function verify(text:string,draft:Report,signal:AbortSignal){
+  const report=await generate(pro,`Ты независимый фактчекер. Сверь черновик draft с первоисточником text.
+  Исправь ошибки, убери домыслы, учти последние изменения и добавь пропущенные обязательства.
+  Проверь принадлежность каждого срока и имени. Неуверенные значения замени на null.
+  Верни единый объект {"summary":"краткий итог встречи","tasks":[]}. ${rules}`,{text,draft},result,signal);
+  for(const task of report.tasks){
+    if(!sourceRange(text,task.evidence)) throw Error('unconfirmed quote');
+    for(const field of ['assignee','deadline'] as const){
+      const value=task[field];
+      if(value && !sourceRange(text,value)) task[field]=null;
+    }
+  }
+  return report;
+}
