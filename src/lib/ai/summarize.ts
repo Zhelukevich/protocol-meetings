@@ -1,8 +1,14 @@
-import {summary} from '../schemas';
-import {generate,flash} from './client';
+import { summary } from "../schemas";
+import { generate, flash } from "./client";
 
-export function summarize(text:string,signal:AbortSignal){
-  return generate(flash,`Ты редактор протокола. Опиши тему и итоговые решения кратко, за 1–5 предложений.
+export function summarize(text: string, signal: AbortSignal) {
+  return generate(
+    flash,
+    `Ты редактор протокола. Опиши тему и итоговые решения кратко, за 1–5 предложений.
   Сохрани значимые даты. Отличай предложения от решений. Не придумывай подробности.
-  Формат {"summary":"Команда согласовала выпуск в пятницу."}`,{text},summary,signal);
+  Формат {"summary":"Команда согласовала выпуск в пятницу."}`,
+    { text },
+    summary,
+    signal,
+  );
 }

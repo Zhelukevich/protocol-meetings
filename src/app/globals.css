@@ -1,0 +1,355 @@
+@import "tailwindcss";
+
+:root {
+  --blue: #2453e6;
+  --ink: #171e33;
+  --muted: #626d82;
+  --line: #dfe3ed;
+}
+body {
+  background: #f7f8fc;
+  color: var(--ink);
+  font:
+    16px/1.55 "Golos Text Variable",
+    sans-serif;
+}
+header {
+  height: 78px;
+  border-bottom: 1px solid var(--line);
+  padding: 0 6%;
+  background: white;
+}
+.brand,
+button,
+.row,
+.privacy,
+li,
+summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.brand {
+  font-size: 22px;
+  font-weight: 650;
+  letter-spacing: -0.9px;
+  gap: 10px;
+}
+.row {
+  justify-content: space-between;
+}
+button,
+summary {
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 500;
+  transition:
+    color 0.15s,
+    background 0.15s;
+}
+button:hover,
+summary:hover,
+.link {
+  color: var(--blue);
+}
+.link:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+button:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+button svg,
+summary svg {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+}
+main {
+  width: min(760px, 90%);
+  margin: clamp(44px, 9vh, 108px) auto 60px;
+}
+.intro {
+  position: relative;
+  margin: 0 0 32px;
+}
+h1 {
+  font-size: clamp(35px, 5vw, 50px);
+  font-weight: 640;
+  line-height: 1.14;
+  letter-spacing: -0.052em;
+}
+.intro p {
+  margin-top: 14px;
+  font-size: 18px;
+  line-height: 1.5;
+  color: var(--muted);
+  max-width: min(470px, 67%);
+}
+.plane {
+  width: 28%;
+  position: absolute;
+  right: 1%;
+  top: -4px;
+  pointer-events: none;
+}
+.editor {
+  border: 1px solid #d5dbe9;
+  background: white;
+  border-radius: 16px;
+  box-shadow:
+    0 8px 26px #1f315308,
+    0 2px 4px #1f315306;
+  transition: border-color 0.15s;
+}
+.editor:focus-within {
+  border-color: #7292ec;
+}
+.toolbar {
+  padding: 21px 26px 0;
+}
+label {
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+textarea {
+  width: 100%;
+  display: block;
+  padding: 18px 26px;
+  resize: vertical;
+  min-height: 180px;
+  height: clamp(210px, 32vh, 400px);
+  font-size: 17px;
+  line-height: 1.65;
+  outline: none;
+}
+textarea::placeholder {
+  color: #8791a6;
+}
+.actions {
+  margin: 0 26px;
+  border-top: 1px solid #e8ebf2;
+  padding: 18px 0;
+}
+.count,
+kbd {
+  font-variant-numeric: tabular-nums;
+  color: #68738a;
+  font-size: 13px;
+}
+kbd {
+  font: 12px "Golos Text Variable";
+  border: 1px solid var(--line);
+  padding: 3px 6px;
+  border-radius: 5px;
+}
+.primary {
+  border-radius: 9px;
+  padding: 13px 20px;
+  justify-content: center;
+  gap: 14px;
+  background: var(--blue);
+  color: white;
+  font-size: 15px;
+}
+.primary:hover {
+  background: #173fc3;
+  color: white;
+}
+.primary svg {
+  width: 19px;
+  height: 19px;
+}
+.privacy {
+  justify-content: center;
+  margin: 20px auto;
+  color: #68738a;
+  font-size: 13px;
+}
+.privacy svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+[role="alert"] {
+  color: #a12727;
+  margin-top: 12px;
+}
+h2 {
+  font-size: 23px;
+  font-weight: 600;
+  letter-spacing: -0.035em;
+}
+article {
+  overflow-wrap: anywhere;
+}
+article h2 {
+  margin: 28px 0 12px;
+}
+article p,
+li {
+  font-size: 17px;
+  line-height: 1.65;
+}
+li {
+  border-bottom: 1px solid var(--line);
+  padding: 16px 0;
+  gap: 18px;
+  align-items: baseline;
+}
+.number,
+small,
+.meta {
+  font-size: 14px;
+  color: var(--muted);
+}
+small {
+  margin-left: 6px;
+}
+li button {
+  gap: 4px;
+}
+details {
+  margin-top: 24px;
+  padding: 16px 0;
+  border-block: 1px solid var(--line);
+}
+details[open] summary svg {
+  transform: rotate(180deg);
+}
+.original {
+  white-space: pre-wrap;
+  max-height: 42vh;
+  overflow: auto;
+  margin: 18px 0;
+}
+mark {
+  background: #ffefac;
+}
+dialog,
+.login {
+  width: min(460px, 92%);
+  background: white;
+  border-radius: 16px;
+  margin: auto;
+  padding: 30px;
+}
+dialog::backdrop {
+  background: #15213b55;
+}
+dialog p {
+  margin-top: 16px;
+}
+.login {
+  border: 1px solid var(--line);
+  display: grid;
+  gap: 18px;
+}
+.login h1 {
+  font-size: 32px;
+}
+.login .plane {
+  position: static;
+  width: 120px;
+}
+input {
+  border: 1px solid #bbc3d7;
+  border-radius: 8px;
+  padding: 10px;
+  min-width: 0;
+}
+:focus-visible:not(textarea) {
+  outline: 2px solid var(--blue);
+  outline-offset: 3px;
+}
+@media (max-width: 640px) {
+  header {
+    height: 64px;
+    padding: 0 4%;
+  }
+  .brand {
+    font-size: 18px;
+    gap: 6px;
+  }
+  .brand svg {
+    width: 26px;
+  }
+  header button {
+    font-size: 12px;
+    gap: 5px;
+  }
+  .intro p {
+    max-width: 100%;
+    font-size: 16px;
+    margin-top: 16px;
+  }
+  .plane {
+    width: 23%;
+    top: -12px;
+    right: 0;
+  }
+  .intro {
+    margin-bottom: 22px;
+  }
+  .toolbar {
+    padding: 18px 16px 0;
+  }
+  .toolbar button,
+  li button {
+    font-size: 13px;
+    gap: 4px;
+  }
+  textarea {
+    font-size: 16px;
+    padding: 15px 16px;
+  }
+  .actions {
+    margin: 0 16px;
+    padding: 14px 0;
+  }
+  .keys {
+    display: none;
+  }
+  .primary {
+    padding: 12px;
+    font-size: 14px;
+    gap: 8px;
+  }
+  .count,
+  .privacy {
+    font-size: 12px;
+  }
+  .privacy {
+    align-items: flex-start;
+    max-width: 95%;
+  }
+  .privacy svg {
+    margin-top: 3px;
+  }
+  li {
+    gap: 8px;
+  }
+  article h1 {
+    font-size: 28px;
+  }
+  article > .row {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 370px) {
+  .plane {
+    display: none;
+  }
+  .actions,
+  .toolbar {
+    flex-wrap: wrap;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

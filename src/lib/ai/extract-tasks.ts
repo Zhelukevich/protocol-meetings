@@ -1,5 +1,5 @@
-import {tasks} from '../schemas';
-import {generate,flash} from './client';
+import { tasks } from "../schemas";
+import { generate, flash } from "./client";
 
 export const rules = `Выдели только конкретные согласованные действия. Исключи идеи, уже выполненное,
 отменённое и дубликаты. Общий план релиза — решение, а не отдельная задача.
@@ -8,6 +8,12 @@ export const rules = `Выдели только конкретные согла�
 evidence — непрерывная дословная цитата из text без добавленных знаков, подтверждающая действие.
 При отсутствии поручений tasks: []. Формат поля задач:
 {"tasks":[{"title":"Подготовить макет","assignee":"Аня","deadline":null,"evidence":"Аня подготовит макет"}]}`;
-export function extractTasks(text:string,signal:AbortSignal){
-  return generate(flash,'Ты координатор задач. '+rules,{text},tasks,signal);
+export function extractTasks(text: string, signal: AbortSignal) {
+  return generate(
+    flash,
+    "Ты координатор задач. " + rules,
+    { text },
+    tasks,
+    signal,
+  );
 }
