@@ -208,6 +208,11 @@ small,
 small {
   margin-left: 6px;
 }
+li .number,
+li button {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
 li button {
   gap: 4px;
 }
