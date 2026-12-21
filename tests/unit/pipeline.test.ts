@@ -61,7 +61,12 @@ it("runs both drafts before verification and removes invented metadata", async (
     assignee: null,
   });
   expect(fetch).toHaveBeenCalledTimes(3);
-  expect(JSON.parse(fetch.mock.calls[2][1].body).model).toBe("deepseek-v4-pro");
+  expect(fetch.mock.calls.map(([url]) => url)).toEqual(
+    Array(3).fill("https://api.aiai.by/v1/chat/completions"),
+  );
+  expect(
+    fetch.mock.calls.map(([, request]) => JSON.parse(request.body).model),
+  ).toEqual(Array(3).fill("deepseek-v4.1-flash"));
 });
 it("fails closed on unconfirmed quotes", async () => {
   mock().mockImplementation(async () => reply(demoReport));

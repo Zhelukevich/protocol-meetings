@@ -1,11 +1,11 @@
 import { findEvidence } from "../../lib/findEvidence";
 import { result, type Report } from "../../../../lib/schemas";
 import { rules } from "./extract-tasks";
-import { generate, pro } from "../../../../server/ai/client";
+import { generate, flash } from "../../../../server/ai/client";
 
 export async function verify(text: string, draft: Report, signal: AbortSignal) {
   const report = await generate(
-    pro,
+    flash,
     `Ты независимый фактчекер. Сверь черновик draft с первоисточником text.
   Исправь ошибки, убери домыслы, учти последние изменения и добавь пропущенные обязательства.
   Проверь принадлежность каждого срока и имени. Неуверенные значения замени на null.

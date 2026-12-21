@@ -20,7 +20,7 @@ export async function POST(req: Request) {
     switch (report) {
       case "demo-only":
         return error(
-          "Для своего текста нужен ключ DeepSeek на сервере. Сейчас доступен встроенный пример.",
+          "Для своего текста нужен ключ AIAI.BY на сервере. Сейчас доступен встроенный пример.",
           503,
         );
       case "session-limit":

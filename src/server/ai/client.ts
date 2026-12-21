@@ -1,6 +1,5 @@
 import type { ZodType } from "zod";
-export const flash = "deepseek-flash";
-export const pro = "deepseek-v4-pro";
+export const flash = "deepseek-v4.1-flash";
 
 export async function generate<T>(
   model: string,
@@ -12,7 +11,7 @@ export async function generate<T>(
   const key = process.env.DEEPSEEK_API_KEY;
   if (!key) throw Error("missing key");
   for (let attempt = 0; attempt < 2; attempt++) {
-    const response = await fetch("https://api.deepseek.com/chat/completions", {
+    const response = await fetch("https://api.aiai.by/v1/chat/completions", {
       method: "POST",
       signal,
       cache: "no-store",
@@ -22,7 +21,7 @@ export async function generate<T>(
       },
       body: JSON.stringify({
         model,
-        thinking: { type: "disabled" },
+        reasoning_effort: "none",
         temperature: 0,
         max_tokens: 8192,
         response_format: { type: "json_object" },
