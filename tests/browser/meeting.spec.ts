@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { example } from "../../src/lib/example";
+import { example } from "../../src/features/meeting/example";
 test("protected API, login and logout", async ({ page }) => {
   const url = "http://127.0.0.1:3219";
   const analyze = () =>
@@ -32,9 +32,9 @@ for (const width of [1440, 390]) {
     await expect(page.locator("li")).toHaveCount(2);
     await expect(page.locator("li").first()).not.toContainText("пятницу");
     await page.screenshot({ path: "test-results/result-" + width + ".png" });
-    await page.getByRole("button", { name: "Источник" }).last().click();
+    await page.getByRole("button", { name: "Источник" }).last().press("Enter");
     await expect(page.locator("mark")).toHaveText("Борис проверит форму");
-    await page.getByText("К задаче").click();
+    await page.getByText("К задаче").press("Enter");
     await expect(page.locator("details")).not.toHaveAttribute("open", "");
     expect(await page.evaluate(() => document.body.scrollWidth)).toBe(width);
     await page.getByText("Новая встреча").click();
@@ -61,14 +61,60 @@ test("validation, loading, failure, retry and empty list", async ({ page }) => {
   expect(requests).toBe(0);
   await editor.fill("Обсудили отчёт.");
   await editor.press("Control+Enter");
+  await editor.press("Control+Enter");
   await expect(page.getByText("Подводим итоги…")).toBeDisabled();
   await expect(page.locator("main").getByRole("alert")).toHaveText(
     "Ошибка сервера",
   );
   await expect(editor).toHaveValue("Обсудили отчёт.");
-  await page.getByText("Повторить").click();
+  await page.getByText("Повторить").press("Enter");
   await expect(
     page.getByText("На встрече задачи не обсуждались."),
   ).toBeVisible();
   expect(requests).toBe(2);
+});
+
+test("expired session preserves the draft through login", async ({ page }) => {
+  await page.goto("http://127.0.0.1:3219");
+  const code = page.getByLabel("Код доступа команды");
+  const editor = page.getByRole("textbox");
+  await code.fill("test-pass");
+  await code.press("Enter");
+  await editor.fill(example);
+  await page.request.delete("http://127.0.0.1:3219/api/session");
+  await editor.press("Control+Enter");
+  await expect(code).toBeVisible();
+  await code.fill("test-pass");
+  await code.press("Enter");
+  await expect(editor).toHaveValue(example);
+  await editor.press("Control+Enter");
+  await expect(page.locator("li")).toHaveCount(2);
+});
+
+test("keyboard submission is blocked during logout", async ({ page }) => {
+  await page.goto("http://127.0.0.1:3219");
+  const code = page.getByLabel("Код доступа команды");
+  await code.fill("test-pass");
+  await code.press("Enter");
+  const editor = page.getByRole("textbox");
+  await editor.fill(example);
+  let analyses = 0;
+  await page.route("**/api/analyze", async (route) => {
+    analyses++;
+    await route.fulfill({ status: 401, json: { message: "Expired" } });
+  });
+  let finishLogout!: () => void;
+  const pending = new Promise<void>((resolve) => {
+    finishLogout = resolve;
+  });
+  await page.route("**/api/session", async (route) => {
+    await pending;
+    await route.fulfill({ json: { ok: true } });
+  });
+  await page.getByLabel("Выйти").click();
+  await expect(editor).not.toBeEditable();
+  await editor.press("Control+Enter");
+  finishLogout();
+  await expect(code).toBeVisible();
+  expect(analyses).toBe(0);
 });

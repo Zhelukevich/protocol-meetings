@@ -1,13 +1,7 @@
 import { cookies } from "next/headers";
-import {
-  allowed,
-  configured,
-  error,
-  login,
-  matches,
-  validRequest,
-} from "@/lib/access";
-
+import { configured, login, matches } from "@/features/auth/server/session";
+import { allowed } from "@/server/rate-limit";
+import { error, validRequest } from "@/server/http";
 export async function POST(req: Request) {
   if (!validRequest(req)) return error("Неверный формат запроса.", 400);
   if (!configured()) return error("Доступ ещё не настроен.", 503);

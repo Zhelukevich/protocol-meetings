@@ -1,5 +1,5 @@
-import { analyze } from "../src/lib/ai/pipeline";
-import { example } from "../src/lib/example";
+import { analyze } from "../src/features/meeting/server/pipeline";
+import { example } from "../src/features/meeting/example";
 
 type Case = [string, [RegExp, string | null, string | null][]];
 const cases: Case[] = [

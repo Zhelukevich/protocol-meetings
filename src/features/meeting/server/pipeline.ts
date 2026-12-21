@@ -1,6 +1,6 @@
-import { summarize } from "./summarize";
-import { extractTasks } from "./extract-tasks";
-import { verify } from "./verify";
+import { summarize } from "./agents/summarize";
+import { extractTasks } from "./agents/extract-tasks";
+import { verify } from "./agents/verify";
 
 export async function analyze(
   text: string,

@@ -1,5 +1,5 @@
-import { tasks } from "../schemas";
-import { generate, flash } from "./client";
+import { tasks } from "../../../../lib/schemas";
+import { generate, flash } from "../../../../server/ai/client";
 
 export const rules = `Выдели только конкретные согласованные действия. Исключи идеи, уже выполненное,
 отменённое и дубликаты. Общий план релиза — решение, а не отдельная задача.

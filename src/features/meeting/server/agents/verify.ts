@@ -1,6 +1,7 @@
-import { result, sourceRange, type Report } from "../schemas";
+import { findEvidence } from "../../lib/findEvidence";
+import { result, type Report } from "../../../../lib/schemas";
 import { rules } from "./extract-tasks";
-import { generate, pro } from "./client";
+import { generate, pro } from "../../../../server/ai/client";
 
 export async function verify(text: string, draft: Report, signal: AbortSignal) {
   const report = await generate(
@@ -14,10 +15,10 @@ export async function verify(text: string, draft: Report, signal: AbortSignal) {
     signal,
   );
   for (const task of report.tasks) {
-    if (!sourceRange(text, task.evidence)) throw Error("unconfirmed quote");
+    if (!findEvidence(text, task.evidence)) throw Error("unconfirmed quote");
     for (const field of ["assignee", "deadline"] as const) {
       const value = task[field];
-      if (value && !sourceRange(text, value)) task[field] = null;
+      if (value && !findEvidence(text, value)) task[field] = null;
     }
   }
   return report;

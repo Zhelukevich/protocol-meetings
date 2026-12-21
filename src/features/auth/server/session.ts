@@ -1,8 +1,5 @@
 import { createHmac, randomUUID, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
-import { Redis } from "@upstash/redis";
-import { Ratelimit } from "@upstash/ratelimit";
-
 export const protectedMode = () =>
   Boolean(process.env.TEAM_CODE || process.env.VERCEL);
 export const configured = () =>
@@ -36,31 +33,4 @@ export async function session() {
   if (!mac || !/^[a-f0-9]{64}$/.test(mac) || !(Number(time) > Date.now()))
     return null;
   return equal(mac, sign(id + "." + time)) ? id : null;
-}
-export async function allowed(kind: "login" | "session" | "team", id: string) {
-  if (
-    !process.env.UPSTASH_REDIS_REST_URL ||
-    !process.env.UPSTASH_REDIS_REST_TOKEN
-  ) {
-    if (process.env.VERCEL) throw Error("missing redis");
-    return true;
-  }
-  const limiter = new Ratelimit({
-    redis: Redis.fromEnv(),
-    prefix: "protocol:" + kind,
-    limiter:
-      kind === "team"
-        ? Ratelimit.fixedWindow(100, "1 d")
-        : Ratelimit.fixedWindow(kind === "login" ? 5 : 10, "15 m"),
-    timeout: 0,
-  });
-  return (await limiter.limit(id)).success;
-}
-export const error = (message: string, status: number) =>
-  Response.json({ message }, { status });
-export function validRequest(req: Request) {
-  return (
-    req.headers.get("content-type")?.split(";")[0] === "application/json" &&
-    req.headers.get("sec-fetch-site") !== "cross-site"
-  );
 }

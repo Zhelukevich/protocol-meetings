@@ -7,7 +7,9 @@ import {
   Pencil,
   Plus,
 } from "lucide-react";
-import { asText, none, sourceRange, type Report } from "@/lib/schemas";
+import type { Report } from "@/lib/schemas";
+import { findEvidence } from "../lib/findEvidence";
+import { formatReport, none } from "../lib/formatReport";
 
 export default function MeetingResult({
   report,
@@ -19,13 +21,13 @@ export default function MeetingResult({
   edit: (reset: boolean) => void;
 }) {
   const [copy, setCopy] = useState("Копировать");
-  const [range, setRange] = useState<number[] | null>(null);
+  const [range, setRange] = useState<[number, number] | null>(null);
   const source = useRef<HTMLDetailsElement>(null);
   const mark = useRef<HTMLElement>(null);
   const back = useRef<HTMLButtonElement | null>(null);
   function show(quote: string, button: HTMLButtonElement) {
     back.current = button;
-    setRange(sourceRange(text, quote));
+    setRange(findEvidence(text, quote));
     source.current!.open = true;
     requestAnimationFrame(() => {
       mark.current?.focus({ preventScroll: true });
@@ -34,7 +36,7 @@ export default function MeetingResult({
   }
   async function copyAll() {
     try {
-      await navigator.clipboard.writeText(asText(report));
+      await navigator.clipboard.writeText(formatReport(report));
       setCopy("Скопировано");
     } catch {
       setCopy("Не удалось скопировать");

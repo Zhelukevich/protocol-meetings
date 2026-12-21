@@ -1,5 +1,5 @@
-import { summary } from "../schemas";
-import { generate, flash } from "./client";
+import { summary } from "../../../../lib/schemas";
+import { generate, flash } from "../../../../server/ai/client";
 
 export function summarize(text: string, signal: AbortSignal) {
   return generate(

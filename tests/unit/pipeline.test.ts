@@ -1,8 +1,10 @@
 import { it, expect, vi, afterEach } from "vitest";
-import { analyze } from "../../src/lib/ai/pipeline";
-import { input, sourceRange, asText } from "../../src/lib/schemas";
-import { example, demoReport } from "../../src/lib/example";
-import { matches } from "../../src/lib/access";
+import { analyze } from "../../src/features/meeting/server/pipeline";
+import { findEvidence } from "../../src/features/meeting/lib/findEvidence";
+import { formatReport } from "../../src/features/meeting/lib/formatReport";
+import { input } from "../../src/lib/schemas";
+import { example, demoReport } from "../../src/features/meeting/example";
+import { matches } from "../../src/features/auth/server/session";
 
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -26,11 +28,13 @@ it("rejects whitespace and oversized input", () => {
     expect(input.safeParse({ text }).success).toBe(false);
 });
 it("matches quotes with punctuation and variable spacing", () => {
-  expect(sourceRange("x (тест)   [1].", "(тест) [1].")).toEqual([2, 15]);
-  expect(sourceRange("a", "b")).toBeNull();
+  expect(findEvidence("x (тест)   [1].", "(тест) [1].")).toEqual([2, 15]);
+  expect(findEvidence("a", "b")).toBeNull();
 });
 it("does not copy missing deadlines", () => {
-  expect(asText(demoReport).split("Задачи")[1]).not.toMatch(/пятниц|null/);
+  expect(formatReport(demoReport).split("Задачи")[1]).not.toMatch(
+    /пятниц|null/,
+  );
 });
 it("checks the team code", () => {
   vi.stubEnv("TEAM_CODE", "пример");
@@ -73,4 +77,18 @@ it("retries malformed output once", async () => {
 it("propagates provider failures", async () => {
   mock().mockResolvedValue(new Response(null, { status: 429 }));
   await expect(analyze(example)).rejects.toThrow("429");
+});
+
+it("cancels the other draft on provider failure", async () => {
+  const fetch = mock()
+    .mockResolvedValueOnce(new Response(null, { status: 500 }))
+    .mockImplementationOnce(
+      (_url, { signal }) =>
+        new Promise((_, reject) =>
+          signal.addEventListener("abort", () => reject(Error("cancelled"))),
+        ),
+    );
+  await expect(analyze(example)).rejects.toThrow("provider 500");
+  expect(fetch.mock.calls[1][1].signal.aborted).toBe(true);
+  expect(fetch).toHaveBeenCalledTimes(2);
 });

@@ -1,4 +1,4 @@
-import type { Report } from "./schemas";
+import type { Report } from "../../lib/schemas";
 export const example =
   "Договорились выпустить первую версию в пятницу. Аня подготовит макет, Борис проверит форму.";
 export const demoReport: Report = {

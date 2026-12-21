@@ -1,10 +1,10 @@
 import { connection } from "next/server";
-import { session, protectedMode } from "@/lib/access";
-import Workspace from "@/components/Workspace";
+import { session, protectedMode } from "@/features/auth/server/session";
+import MeetingWorkspace from "@/features/meeting/components/MeetingWorkspace";
 export default async function Page() {
   await connection();
   return (
-    <Workspace
+    <MeetingWorkspace
       initialAccess={Boolean(await session())}
       gated={protectedMode()}
       demo={!process.env.DEEPSEEK_API_KEY}

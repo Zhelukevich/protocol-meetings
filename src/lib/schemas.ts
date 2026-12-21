@@ -16,26 +16,3 @@ export const tasks = z.object({
 });
 export const result = summary.extend(tasks.shape);
 export type Report = z.infer<typeof result>;
-export const none = "На встрече задачи не обсуждались.";
-export function sourceRange(text: string, quote: string) {
-  const pattern = quote
-    .trim()
-    .split(/\s+/)
-    .map((s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
-    .join("\\s+");
-  const match = new RegExp(pattern, "u").exec(text);
-  return match ? [match.index, match.index + match[0].length] : null;
-}
-export function asText(report: Report) {
-  return [
-    "Резюме встречи",
-    report.summary,
-    "Задачи",
-    report.tasks
-      .map(
-        (t) =>
-          "• " + [t.assignee, t.title, t.deadline].filter(Boolean).join(" — "),
-      )
-      .join("\n") || none,
-  ].join("\n\n");
-}
