@@ -10,3 +10,8 @@ pnpm-lock.yaml
 next-env.d.ts
 *.tsbuildinfo
 .env*
+.agents/skills/security-best-practices/
+.agents/skills/upstash-ratelimit-js/
+.agents/skills/vercel-composition-patterns/
+.agents/skills/vercel-react-best-practices/
+.agents/skills/web-design-guidelines/
